@@ -1,21 +1,28 @@
+// The Song on Repeat in Your Headphones the Longest — make.fun entry.
+// Months of rewinding to one impossible note, retold in one line.
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-const title = "The Song on Repeat in Your Headphones the Longest";
-const limit = 200;
-const expectedChars = 162;
-const expectedWords = 34;
-const craftNote = "Not a grand statement about the song, just the repeatable moment: rewinding to the impossible high note and cracking your voice on it in the car, again.";
+import { resolve } from "node:path";
 
-// The Song on Repeat in Your Headphones the Longest — one line, limit 200 characters.
-// Not a grand statement about the song, just the repeatable moment: rewinding to the impossible high note and cracking your voice on it in the car, again.
-const line = "'Take On Me' by a-ha, on repeat for months — I keep rewinding to that impossible high note in the chorus just to crack my voice trying to hit it in the car again.";
-if (line.length > limit) throw new Error(title + " line too long: " + line.length + "/" + limit);
-if (line.length !== expectedChars) throw new Error("expected exactly " + expectedChars + " chars, got " + line.length);
-if (line.split(" ").length !== expectedWords || !line.includes("in the car again") || craftNote.length === 0) throw new Error("word count or closing beat drifted");
-if (line.trim() !== line || line.length === 0) throw new Error("line must be non-empty and unpadded");
-if (line.includes("\n")) throw new Error("must be one line");
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(out, { recursive: true });
-writeFileSync(join(out, "entry.txt"), line + "\n");
-console.log(line);
-console.log(`(${line.length} chars)`);
+const LIMIT = 200;
+const LINE =
+  "'Take On Me' by a-ha, on repeat for months — I keep rewinding to that impossible high note in the chorus just to crack my voice trying to hit it in the car again.";
+
+function assertEntry(line: string, limit: number): number {
+  const count = [...line].length;
+  if (count === 0) throw new Error("nothing to repeat: entry is empty");
+  if (line.split(/\r?\n/).length !== 1) {
+    throw new Error("entry must be exactly one line");
+  }
+  if (count > limit) {
+    throw new Error(`entry is ${count} characters, over the ${limit} limit`);
+  }
+  return count;
+}
+
+const count = assertEntry(LINE, LIMIT);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(resolve(outDir, "entry.txt"), LINE + "\n", "utf8");
+
+console.log(LINE);
+console.log(`${count} characters (limit ${LIMIT})`);
